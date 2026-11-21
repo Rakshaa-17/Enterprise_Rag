@@ -1,0 +1,97 @@
+version: '3.8'
+
+services:
+  # -------------------------------------------------------------
+  # Vector Database: Qdrant (Dense + Sparse Hybrid Search)
+  # -------------------------------------------------------------
+  qdrant:
+    image: qdrant/qdrant:v1.9.4
+    container_name: copilot-qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    environment:
+      - QDRANT__SERVICE__ENABLE_STATIC_CONTENT=true
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6333/readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # -------------------------------------------------------------
+  # Relational Database: PostgreSQL (ACLs, Audit Logs, Metadata)
+  # -------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: copilot-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: enterprise_rag
+      POSTGRES_USER: rag_user
+      POSTGRES_PASSWORD: rag_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag_user -d enterprise_rag"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # -------------------------------------------------------------
+  # Cache & Rate Limiter: Redis
+  # -------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: copilot-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # -------------------------------------------------------------
+  # Object Storage: MinIO (Raw Documents / Storage)
+  # -------------------------------------------------------------
+  minio:
+    image: minio/minio:RELEASE.2024-05-10T01-41-38Z
+    container_name: copilot-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadminpassword
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+
+  # -------------------------------------------------------------
+  # Observability & Tracing: Langfuse
+  # -------------------------------------------------------------
+  langfuse-server:
+    image: langfuse/langfuse:2
+    container_name: copilot-langfuse
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgresql://rag_user:rag_password@postgres:5432/enterprise_rag
+      - NEXTAUTH_SECRET=supersecretnextauthkey1234567890
+      - SALT=supersaltkey1234567890
+      - NEXTAUTH_URL=http://localhost:3000
+      - TELEMETRY_ENABLED=false
+
+volumes:
+  qdrant_storage:
+  postgres_data:
+  redis_data:
+  minio_data:

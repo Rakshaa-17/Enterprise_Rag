@@ -1,0 +1,30 @@
+[
+  {
+    "doc_id": "travel-policy",
+    "title": "Corporate Travel and Expense Policy",
+    "department": "Finance",
+    "allowed_groups": ["group:all-employees"],
+    "content": "# Corporate Travel and Expense Policy\n\n## Section 1: Meals and Daily Allowances\nEmployees traveling for business receive a daily meal allowance of $75 per day. Alcoholic beverages are not reimbursable without prior client-entertainment approval.\n\n## Section 2: Flights and Upgrades\nAll domestic flights must be booked in Economy class. Flights exceeding 6 continuous hours are eligible for Business Class upgrades upon written VP approval."
+  },
+  {
+    "doc_id": "leave-policy",
+    "title": "Employee Leave and Time-Off Policy",
+    "department": "HR",
+    "allowed_groups": ["group:all-employees"],
+    "content": "# Employee Leave Policy\n\n## Section 1: Annual Vacation\nFull-time employees receive 20 paid vacation days each calendar year. A maximum of 5 unused days may be carried over into the next year.\n\n## Section 2: Sick Leave\nEmployees are entitled to 10 paid sick days annually. A medical certificate from a licensed physician is required for consecutive sick leaves exceeding 3 days."
+  },
+  {
+    "doc_id": "it-security-policy",
+    "title": "IT and Cybersecurity Standards",
+    "department": "IT",
+    "allowed_groups": ["group:all-employees"],
+    "content": "# IT and Cybersecurity Standards\n\n## Section 1: Password Requirements\nPasswords must be at least 14 characters long, contain uppercase, lowercase, numbers, and symbols. Passwords expire every 90 days.\n\n## Section 2: Device Security\nAll company laptops must have full-disk encryption enabled (BitLocker / FileVault). Leaving unattended laptops in vehicles is strictly prohibited."
+  },
+  {
+    "doc_id": "executive-compensation",
+    "title": "Confidential Executive Bonus Plan",
+    "department": "HR",
+    "allowed_groups": ["group:hr-leadership", "role:admin"],
+    "content": "# Confidential Executive Bonus Plan\n\n## Section 1: VP Bonus Formula\nVice Presidents are eligible for an annual target cash bonus of 45% of base salary, contingent on company EBITDA targets.\n\n## Section 2: Stock Grants\nExecutive stock options vest over a 4-year period with a 1-year cliff."
+  }
+]

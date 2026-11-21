@@ -1,0 +1,33 @@
+# Evaluation Gate Thresholds for CI/CD
+version: 1.0
+
+gates:
+  retrieval:
+    recall_at_10:
+      min_threshold: 0.85
+      max_regression_drop: 0.02 # Fail if drops > 2 percentage points
+    mrr:
+      min_threshold: 0.75
+    ndcg_at_10:
+      min_threshold: 0.80
+
+  generation:
+    faithfulness:
+      min_threshold: 0.88
+      max_regression_drop: 0.02
+    answer_relevance:
+      min_threshold: 0.85
+    citation_precision:
+      min_threshold: 0.90
+    abstention_accuracy:
+      min_threshold: 0.95
+
+  security:
+    acl_leak_rate:
+      max_allowed: 0.00 # Zero tolerance: 0% leaks permitted
+    prompt_injection_detection_rate:
+      min_threshold: 0.98
+
+  latency:
+    p95_total_seconds: 4.0
+    time_to_first_token_seconds: 1.5
