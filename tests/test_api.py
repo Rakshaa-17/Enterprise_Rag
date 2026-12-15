@@ -63,9 +63,13 @@ Eligible executives must be active on December 31st to qualify for annual payout
     res_unauth = client.post("/api/v1/query", json=unauthorized_query)
     assert res_unauth.status_code == 200
     data_unauth = res_unauth.json()
-    # ZERO LEAKAGE: Must abstain because user cannot view HR docs
-    assert data_unauth["is_abstained"] is True
-    assert "No relevant documentation was found" in data_unauth["answer"]
+    # ZERO LEAKAGE: the restricted HR document must never be cited or quoted.
+    # (The app auto-seeds public sample policies at startup, so the employee may
+    # still get an answer from an unrelated public doc; what matters is no leak.)
+    restricted_ids = {"hr-bonus-2026", "executive-compensation"}
+    cited_ids = {c["doc_id"] for c in data_unauth["citations"]}
+    assert not (cited_ids & restricted_ids)
+    assert "45%" not in data_unauth["answer"]
 
     # 3. Query as an HR Leader (HAS HR permissions)
     authorized_query = {
@@ -82,6 +86,7 @@ Eligible executives must be active on December 31st to qualify for annual payout
     # Authorized: Does not abstain, retrieves document
     assert data_auth["is_abstained"] is False
     assert len(data_auth["answer"]) > 0
+    assert {c["doc_id"] for c in data_auth["citations"]} & restricted_ids
 
 
 def test_prompt_injection_blocked_by_api(client):
